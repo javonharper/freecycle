@@ -30,17 +30,21 @@ impl SessionRunner {
         let intervals: &Vec<Interval> = &ride.intervals;
         let start_instant = tokio::time::Instant::now();
         let mut last_interval_idx = 0;
+        let mut is_paused = false;
 
         loop {
             tokio::select! {
                 Some(cmd) = self.command_receiver.recv() => {
                     match cmd {
-                        SessionCommand::Pause => {
-                            println!("Pausing session");
+                        SessionCommand::TogglePause => {
+                            is_paused = !is_paused;
+                            if is_paused {
+                                println!("Session paused");
+                            } else {
+                                println!("Session resumed");
+                            }
                         }
-                        SessionCommand::Resume => {
-                            println!("Resuming session");
-                        }
+
                         SessionCommand::Stop => {
                             break;
                         }

@@ -12,7 +12,6 @@ pub enum SessionStatus {
 }
 
 pub enum SessionCommand {
-    Pause,
-    Resume,
+    TogglePause,
     Stop,
 }
