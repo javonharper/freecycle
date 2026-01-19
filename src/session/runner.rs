@@ -1,4 +1,4 @@
-use crate::{Interval, Ride, SessionCommand, SessionState, SessionStatus};
+use crate::{Interval, Ride, SessionCommand};
 use anyhow::Result;
 use mac_notification_sys::*;
 use std::{sync::Arc, time::Duration};
@@ -6,7 +6,7 @@ use tokio::sync::mpsc;
 
 pub struct SessionRunner {
     ride: Arc<Ride>,
-    state: SessionState,
+
     command_receiver: mpsc::Receiver<SessionCommand>,
 }
 
@@ -32,9 +32,6 @@ impl SessionRunner {
 
         let runner = SessionRunner {
             ride: Arc::new(ride),
-            state: SessionState {
-                status: SessionStatus::NotStarted,
-            },
             command_receiver: cmd_rx,
         };
 
