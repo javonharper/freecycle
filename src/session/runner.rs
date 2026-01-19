@@ -1,73 +1,103 @@
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
-
+use crate::{Interval, Ride, SessionCommand, SessionState, SessionStatus};
 use anyhow::Result;
+use std::{sync::Arc, time::Duration};
+use tokio::sync::{mpsc, watch};
+
 static LOOP_DURATION: u64 = 500;
-use crate::{Interval, Ride};
 
 pub struct SessionRunner {
     ride: Arc<Ride>,
+    state: SessionState,
 }
 
 impl SessionRunner {
     pub fn new(ride: Ride) -> Self {
         SessionRunner {
             ride: Arc::new(ride),
+            state: SessionState {
+                state: SessionStatus::NotStarted,
+            },
         }
     }
 
     pub async fn start(&self) -> Result<()> {
-        println!("Session started for ride: {}", self.ride.name);
+        let ride = &self.ride;
 
-        start_ride(&self.ride);
+        let (tx, mut cmd_rx) = mpsc::channel(10);
 
-        Ok(())
-    }
-}
+        let intervals: &Vec<Interval> = &ride.intervals;
+        let start_instant = tokio::time::Instant::now();
+        let mut last_interval_idx = 0;
 
-fn start_ride(ride: &Ride) {
-    let intervals: &Vec<Interval> = &ride.intervals;
-    let ride_start = Instant::now();
-    let mut last_interval_idx = 0;
+        loop {
+            tokio::select! {
+                Some(cmd) = cmd_rx.recv() => {
+                    match cmd {
+                        SessionCommand::Pause => {
+                            println!("Pausing session");
+                        }
+                        SessionCommand::Resume => {
+                            println!("Resuming session");
+                        }
+                        SessionCommand::Stop => {
+                            println!("Stopping session");
+                            break;
+                        }
 
-    loop {
-        let elapsed = ride_start.elapsed();
-        let elapsed_secs = elapsed.as_secs() as i32;
+                    }
+                }
 
-        let mut current_interval_idx = 0;
+                _ = tokio::time::sleep(Duration::from_secs(1)) => {
+                    let elapsed = start_instant.elapsed();
+                    let elapsed_secs = elapsed.as_secs() as i32;
 
-        // Is the ride done?
-        let total_duration: i32 = intervals.iter().map(|i| i.duration).sum();
-        if elapsed_secs >= total_duration {
-            break;
-        }
+                    let mut current_interval_idx = 0;
 
-        for (i, interval) in intervals.iter().enumerate() {
-            if elapsed_secs >= interval.start && elapsed_secs < interval.start + interval.duration {
-                current_interval_idx = i;
+
+
+
+            // Is the ride done?
+            let total_duration: i32 = intervals.iter().map(|i| i.duration).sum();
+            if elapsed_secs >= total_duration {
                 break;
+            }
+
+                        for (i, interval) in intervals.iter().enumerate() {
+                if elapsed_secs >= interval.start
+                    && elapsed_secs < interval.start + interval.duration
+                {
+                    current_interval_idx = i;
+                    break;
+                }
+            }
+
+
+            // Have I entered a new interval?
+            if current_interval_idx != last_interval_idx {
+                let interval = &intervals[current_interval_idx];
+                println!(
+                    "New Interval: {} - Resistance: {}, Cadence: {}",
+                    interval.description, interval.resistance, interval.cadence
+                );
+                last_interval_idx = current_interval_idx;
+            }
+
+            // Display current interval status
+            let interval = &intervals[current_interval_idx];
+            println!(
+                "\rElapsed: {}s / Interval: {}s - {}",
+                elapsed_secs, interval.duration, interval.description
+            );
+
+
+
+
+
+
+                }
             }
         }
 
-        // Have I entered a new interval?
-        if current_interval_idx != last_interval_idx {
-            let interval = &intervals[current_interval_idx];
-            println!(
-                "New Interval: {} - Resistance: {}, Cadence: {}",
-                interval.description, interval.resistance, interval.cadence
-            );
-            last_interval_idx = current_interval_idx;
-        }
-
-        // Display current interval status
-        let interval = &intervals[current_interval_idx];
-        println!(
-            "\rElapsed: {}s / Interval: {}s - {}",
-            elapsed_secs, interval.duration, interval.description
-        );
-
-        std::thread::sleep(Duration::from_millis(LOOP_DURATION))
+        Ok(())
     }
 }
