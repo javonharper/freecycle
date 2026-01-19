@@ -1,0 +1,51 @@
+Create a Peloton-style interval workout for listening to "The Black Album" by Jay-Z.
+The album is 55:32 minutes long. Design intervals that:
+- Match the energy/vibe of the songs
+- Include warmup (5 min) and cooldown (5 min)
+- Use resistance 25-60, cadence 70-100
+- Output as TOML format
+
+Songs:
+1. Interlude (1:21)
+2. December 4th (4:33)
+3. What More Can I Say (4:55)
+4. Encore (4:10)
+5. Change Clothes (4:18)
+6. Dirt off Your Shoulder (4:05)
+7. Threat (4:06)
+8. Moment of Clarity (4:24)
+9. 99 Problems (3:54)
+10. Public Service Announcement (Interlude) (2:53)
+11. Justify My Thug (4:04)
+12. Lucifer (3:12)
+13. Allure (4:52)
+14. My 1st Song (4:45)
+
+Here is an example of the desired TOML format:
+
+```TOML
+name = "15 Second Test Ride"
+duration = 15
+description = "A gentle recovery ride to help you test this application."
+
+[[intervals]]
+description = "Warmup"
+start = 0
+duration = 5
+resistance = 30
+cadence = { min = 90, max = 100 }
+
+[[intervals]]
+description = "Work"
+start = 5
+duration = 5
+resistance = 50
+cadence = { min = 50, max = 60 }
+
+[[intervals]]
+description = "Cool down"
+start = 10
+duration = 5
+resistance = 30
+cadence = { min = 60, max = 80 }
+```

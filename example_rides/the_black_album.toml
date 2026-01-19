@@ -1,0 +1,115 @@
+name = "The Black Album - Jay-Z Interval Ride"
+duration = 3960
+description = "A 66-minute interval workout matching the energy and flow of Jay-Z's The Black Album. Ride through warmup, 14 tracks of varying intensity, and cooldown."
+
+[[intervals]]
+description = "Warmup - Get Ready"
+start = 0
+duration = 300
+resistance = 30
+cadence = { min = 75, max = 85 }
+
+[[intervals]]
+description = "Interlude - Settle In"
+start = 300
+duration = 81
+resistance = 35
+cadence = { min = 80, max = 90 }
+
+[[intervals]]
+description = "December 4th - Reflective Climb"
+start = 381
+duration = 273
+resistance = 40
+cadence = { min = 75, max = 85 }
+
+[[intervals]]
+description = "What More Can I Say - Push"
+start = 654
+duration = 295
+resistance = 48
+cadence = { min = 80, max = 90 }
+
+[[intervals]]
+description = "Encore - High Energy Sprint"
+start = 949
+duration = 250
+resistance = 50
+cadence = { min = 85, max = 95 }
+
+[[intervals]]
+description = "Change Clothes - Smooth Groove"
+start = 1199
+duration = 258
+resistance = 42
+cadence = { min = 80, max = 90 }
+
+[[intervals]]
+description = "Dirt off Your Shoulder - Peak Effort"
+start = 1457
+duration = 245
+resistance = 55
+cadence = { min = 85, max = 95 }
+
+[[intervals]]
+description = "Threat - Aggressive Climb"
+start = 1702
+duration = 246
+resistance = 52
+cadence = { min = 75, max = 85 }
+
+[[intervals]]
+description = "Moment of Clarity - Steady State"
+start = 1948
+duration = 264
+resistance = 45
+cadence = { min = 80, max = 90 }
+
+[[intervals]]
+description = "99 Problems - All Out Sprint"
+start = 2212
+duration = 234
+resistance = 60
+cadence = { min = 90, max = 100 }
+
+[[intervals]]
+description = "PSA (Interlude) - Active Recovery"
+start = 2446
+duration = 173
+resistance = 38
+cadence = { min = 75, max = 85 }
+
+[[intervals]]
+description = "Justify My Thug - Heavy Climb"
+start = 2619
+duration = 244
+resistance = 50
+cadence = { min = 70, max = 80 }
+
+[[intervals]]
+description = "Lucifer - Intense Push"
+start = 2863
+duration = 192
+resistance = 53
+cadence = { min = 85, max = 95 }
+
+[[intervals]]
+description = "Allure - Controlled Effort"
+start = 3055
+duration = 292
+resistance = 44
+cadence = { min = 80, max = 90 }
+
+[[intervals]]
+description = "My 1st Song - Reflective Finish"
+start = 3347
+duration = 285
+resistance = 40
+cadence = { min = 75, max = 85 }
+
+[[intervals]]
+description = "Cooldown - Fade to Black"
+start = 3632
+duration = 300
+resistance = 28
+cadence = { min = 70, max = 80 }
