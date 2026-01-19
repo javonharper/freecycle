@@ -1,64 +1,31 @@
-use std::fmt;
-use std::time::{Duration, Instant};
+use anyhow::Context;
+use freeride::{
+    Interval,
+    ride::{Ride, parse},
+};
+use std::{
+    path::PathBuf,
+    time::{Duration, Instant},
+};
 
 static LOOP_DURATION: u64 = 500;
 
 fn main() {
+    let ride_path_str = "/Users/javon/Developer/freeride/example_rides/15_second_test_ride.toml";
+    let ride_path = PathBuf::from(ride_path_str);
+
+    let ride: Ride = parse(ride_path)
+        .context("Could not parse ride file")
+        // LOL, fix this later
+        .unwrap();
+
     println!("Starting ride loop");
 
-    let intervals = vec![
-        Interval {
-            description: "Warmup",
-            start: 0,
-            duration: 5,
-            resistance: 30,
-            cadence: CadenceRange { min: 80, max: 100 },
-        },
-        Interval {
-            description: "Work",
-            start: 5,
-            duration: 5,
-            resistance: 50,
-            cadence: CadenceRange { min: 50, max: (60) },
-        },
-        Interval {
-            description: "Cool down",
-            start: 10,
-            duration: 5,
-            resistance: 20,
-            cadence: CadenceRange { min: 60, max: 80 },
-        },
-    ];
+    let intervals = ride.intervals;
 
     start_ride(&intervals);
 
     println!("\n Ride complete!");
-}
-
-struct CadenceRange {
-    min: i32,
-    max: i32,
-}
-
-impl fmt::Display for CadenceRange {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} - {}", self.min, self.max)
-    }
-}
-
-struct Interval {
-    /// Seconds from ride start
-    start: i32,
-
-    // Seconds
-    duration: i32,
-
-    resistance: i32,
-
-    cadence: CadenceRange,
-
-    // RESEARCH: Why this type here?
-    description: &'static str,
 }
 
 fn start_ride(intervals: &Vec<Interval>) {
@@ -71,7 +38,6 @@ fn start_ride(intervals: &Vec<Interval>) {
 
         let mut current_interval_idx = 0;
 
-        // RESEARCH: Why .enumerate?
         for (i, interval) in intervals.iter().enumerate() {
             if elapsed_secs >= interval.start && elapsed_secs < interval.start + interval.duration {
                 current_interval_idx = i;

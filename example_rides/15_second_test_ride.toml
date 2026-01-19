@@ -1,24 +1,24 @@
-[ride]
 name = "15 Second Test Ride"
 duration = 15
 description = "A gentle recovery ride to help you test this application."
 
-[[interval]]
+[[intervals]]
 description = "Warmup"
 start = 0
 duration = 5
 resistance = 30
-cadence = "90-100"
+cadence = { min = 90, max = 100 }
 
-[[interval]]
+[[intervals]]
 description = "Work"
 start = 5
 duration = 5
 resistance = 50
-cadence = "50-60"
+cadence = { min = 50, max = 60 }
 
-[[interval]]
+[[intervals]]
 description = "Cool down"
 start = 10
 duration = 5
-cadence = "60-80"
+resistance = 30
+cadence = { min = 60, max = 80 }
