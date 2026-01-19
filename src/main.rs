@@ -23,6 +23,7 @@ struct Cli {
 #[derive(Subcommand)]
 enum Commands {
     Start { path: PathBuf },
+    List,
 }
 
 #[tokio::main]
@@ -52,6 +53,10 @@ async fn main() -> anyhow::Result<()> {
             start_ride(&validated_ride);
 
             println!("\nRide complete!");
+        }
+        Commands::List => {
+            println!("Listing available rides is not yet implemented.");
+            println!("Will list rides fro ~/.config/freeride/rides");
         }
     }
 
