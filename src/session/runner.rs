@@ -1,29 +1,31 @@
 use crate::{Interval, Ride, SessionCommand, SessionState, SessionStatus};
 use anyhow::Result;
 use std::{sync::Arc, time::Duration};
-use tokio::sync::{mpsc, watch};
-
-static LOOP_DURATION: u64 = 500;
+use tokio::sync::mpsc;
 
 pub struct SessionRunner {
     ride: Arc<Ride>,
     state: SessionState,
+    command_receiver: mpsc::Receiver<SessionCommand>,
 }
 
 impl SessionRunner {
-    pub fn new(ride: Ride) -> Self {
-        SessionRunner {
+    pub fn new(ride: Ride) -> (Self, mpsc::Sender<SessionCommand>) {
+        let (tx, cmd_rx) = mpsc::channel(10);
+
+        let runner = SessionRunner {
             ride: Arc::new(ride),
             state: SessionState {
-                state: SessionStatus::NotStarted,
+                status: SessionStatus::NotStarted,
             },
-        }
+            command_receiver: cmd_rx,
+        };
+
+        (runner, tx)
     }
 
-    pub async fn start(&self) -> Result<()> {
+    pub async fn start(mut self) -> Result<()> {
         let ride = &self.ride;
-
-        let (tx, mut cmd_rx) = mpsc::channel(10);
 
         let intervals: &Vec<Interval> = &ride.intervals;
         let start_instant = tokio::time::Instant::now();
@@ -31,7 +33,7 @@ impl SessionRunner {
 
         loop {
             tokio::select! {
-                Some(cmd) = cmd_rx.recv() => {
+                Some(cmd) = self.command_receiver.recv() => {
                     match cmd {
                         SessionCommand::Pause => {
                             println!("Pausing session");
@@ -40,7 +42,6 @@ impl SessionRunner {
                             println!("Resuming session");
                         }
                         SessionCommand::Stop => {
-                            println!("Stopping session");
                             break;
                         }
 
@@ -52,8 +53,6 @@ impl SessionRunner {
                     let elapsed_secs = elapsed.as_secs() as i32;
 
                     let mut current_interval_idx = 0;
-
-
 
 
             // Is the ride done?

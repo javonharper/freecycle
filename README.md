@@ -1,0 +1,36 @@
+# Freeride
+
+A Rust CLI tool for structured indoor cycling workouts without subscriptions.
+
+## Features
+
+**Interval-based workouts** - Define resistance and cadence targets
+**Simple ride format** - TOML files you can hand-edit
+**Local-first** - No cloud, no tracking, no subscription
+
+## Installation
+
+```bash
+cargo build --release
+sudo cp target/release/freeride /usr/local/bin/
+```
+
+## Quick Start
+
+1. Create a rides directory:
+
+```bash
+mkdir ~/.config/freeride/rides
+```
+
+2. Add a ride file (see `example_rides/example_rides/15_second_test_ride.toml` for example)
+
+3. Start riding:
+
+```bash
+freeride start ~/.config/freeride/rides/15_second_test_ride.toml
+```
+
+## License
+
+MIT

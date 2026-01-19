@@ -1,6 +1,6 @@
 #[derive(Debug, Clone)]
 pub struct SessionState {
-    pub state: SessionStatus,
+    pub status: SessionStatus,
 }
 
 #[derive(Debug, Clone, PartialEq)]
