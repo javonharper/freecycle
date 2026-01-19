@@ -1,5 +1,6 @@
 use crate::{Interval, Ride, SessionCommand, SessionState, SessionStatus};
 use anyhow::Result;
+use mac_notification_sys::*;
 use std::{sync::Arc, time::Duration};
 use tokio::sync::mpsc;
 
@@ -7,6 +8,22 @@ pub struct SessionRunner {
     ride: Arc<Ride>,
     state: SessionState,
     command_receiver: mpsc::Receiver<SessionCommand>,
+}
+
+fn notify(title: &str, subtitle: &str, message: &str) {
+    let title = title.to_string();
+    let subtitle = subtitle.to_string();
+    let message = message.to_string();
+
+    tokio::task::spawn_blocking(move || {
+        let mut notification = Notification::new();
+        notification
+            .title(&title)
+            .subtitle(&subtitle)
+            .message(&message)
+            .sound(true);
+        let _ = notification.send();
+    });
 }
 
 impl SessionRunner {
@@ -27,27 +44,25 @@ impl SessionRunner {
     pub async fn start(mut self) -> Result<()> {
         let ride = &self.ride;
 
+        notify(
+            "Freeride",
+            "Session Started",
+            &format!("Starting \"{}\"", ride.name),
+        );
+
         let intervals: &Vec<Interval> = &ride.intervals;
         let start_instant = tokio::time::Instant::now();
-        let mut last_interval_idx = 0;
-        let mut is_paused = false;
+        let mut last_interval_idx: Option<usize> = None;
 
         loop {
             tokio::select! {
                 Some(cmd) = self.command_receiver.recv() => {
                     match cmd {
-                        SessionCommand::TogglePause => {
-                            is_paused = !is_paused;
-                            if is_paused {
-                                println!("Session paused");
-                            } else {
-                                println!("Session resumed");
-                            }
+                        SessionCommand::Stop => {
+                            break
                         }
 
-                        SessionCommand::Stop => {
-                            break;
-                        }
+                            _ => {}
 
                     }
                 }
@@ -76,13 +91,21 @@ impl SessionRunner {
 
 
             // Have I entered a new interval?
-            if current_interval_idx != last_interval_idx {
+            if Some(current_interval_idx) != last_interval_idx {
                 let interval = &intervals[current_interval_idx];
                 println!(
                     "New Interval: {} - Resistance: {}, Cadence: {}",
                     interval.description, interval.resistance, interval.cadence
                 );
-                last_interval_idx = current_interval_idx;
+
+                let message = format!(
+                    "Resistance: {}, Cadence: {}",
+                     interval.resistance, interval.cadence
+                );
+
+                notify("Freeride", &interval.description, &message);
+
+                last_interval_idx = Some(current_interval_idx);
             }
 
             // Display current interval status
@@ -100,6 +123,12 @@ impl SessionRunner {
                 }
             }
         }
+
+        notify(
+            "Freeride",
+            "Session Complete",
+            &format!("\"{}\" finished!", ride.name),
+        );
 
         Ok(())
     }
