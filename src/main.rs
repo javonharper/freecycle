@@ -1,4 +1,6 @@
-use anyhow::Context;
+use anyhow::{Context, Ok};
+use clap::Parser;
+use clap::Subcommand;
 use freeride::{
     Interval,
     ride::{Ride, parse, validate},
@@ -10,25 +12,50 @@ use std::{
 
 static LOOP_DURATION: u64 = 500;
 
-fn main() {
-    let ride_path_str = "/Users/javon/Developer/freeride/example_rides/15_second_test_ride.toml";
-    let ride_path = PathBuf::from(ride_path_str);
+#[derive(Parser)]
+#[command(name = "freeride")]
+#[command(about = "Your bike, your rules", long_about = None)]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
 
-    let ride: Ride = parse(ride_path)
-        .context("Could not parse ride file")
-        // LOL, fix this later
-        .unwrap();
+#[derive(Subcommand)]
+enum Commands {
+    Start { path: PathBuf },
+}
 
-    let validated_ride = validate(&ride)
-        .context("Ride file is invalid")
-        // TODO: fix unwrap
-        .unwrap();
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let cli = Cli::parse();
 
-    println!("Starting ride loop");
+    match cli.command {
+        Commands::Start { path: _path } => {
+            let path_str = "/Users/javon/Developer/freeride/example_rides/15_second_test_ride.toml";
 
-    start_ride(&validated_ride);
+            println!("Starting ride from file: {:?}", path_str);
 
-    println!("\n Ride complete!");
+            let ride_path = PathBuf::from(path_str);
+
+            let ride: Ride = parse(ride_path)
+                .context("Could not parse ride file")
+                // Fix this later
+                .unwrap();
+
+            let validated_ride = validate(&ride)
+                .context("Ride file is invalid")
+                // Fix unwrap
+                .unwrap();
+
+            println!("Starting ride loop");
+
+            start_ride(&validated_ride);
+
+            println!("\n Ride complete!");
+        }
+    }
+
+    Ok(())
 }
 
 fn start_ride(ride: &Ride) {
