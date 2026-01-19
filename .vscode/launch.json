@@ -1,0 +1,50 @@
+{
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug unit tests in library 'freeride'",
+      "cargo": {
+        "args": ["test", "--no-run", "--lib", "--package=freeride"],
+        "filter": {
+          "name": "freeride",
+          "kind": "lib"
+        }
+      },
+      "args": [],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug executable 'freeride'",
+      "cargo": {
+        "args": ["build", "--bin=freeride", "--package=freeride"],
+        "filter": {
+          "name": "freeride",
+          "kind": "bin"
+        }
+      },
+      "args": ["start", "ride.toml"],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug unit tests in executable 'freeride'",
+      "cargo": {
+        "args": ["test", "--no-run", "--bin=freeride", "--package=freeride"],
+        "filter": {
+          "name": "freeride",
+          "kind": "bin"
+        }
+      },
+      "args": [],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}
