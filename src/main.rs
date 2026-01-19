@@ -1,7 +1,7 @@
 use anyhow::Context;
 use freeride::{
     Interval,
-    ride::{Ride, parse},
+    ride::{Ride, parse, validate},
 };
 use std::{
     path::PathBuf,
@@ -19,16 +19,20 @@ fn main() {
         // LOL, fix this later
         .unwrap();
 
+    let validated_ride = validate(&ride)
+        .context("Ride file is invalid")
+        // TODO: fix unwrap
+        .unwrap();
+
     println!("Starting ride loop");
 
-    let intervals = ride.intervals;
-
-    start_ride(&intervals);
+    start_ride(&validated_ride);
 
     println!("\n Ride complete!");
 }
 
-fn start_ride(intervals: &Vec<Interval>) {
+fn start_ride(ride: &Ride) {
+    let intervals: &Vec<Interval> = &ride.intervals;
     let ride_start = Instant::now();
     let mut last_interval_idx = 0;
 
