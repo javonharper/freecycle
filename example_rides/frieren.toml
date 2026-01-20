@@ -1,59 +1,73 @@
-name = "Frieren Journey Ride"
-duration = 25
-description = "A contemplative ride matching Frieren's meditative pace with occasional intensity spikes for those magical moments."
+name = "Frieren's Journey"
+duration = 1500
+description = "A 25-minute interval ride matching the contemplative and explosive energy of Frieren. Peaceful travels interrupted by magical battles."
 
 [[intervals]]
-description = "Warmup - Beginning the Journey"
+description = "Warmup - The Journey Begins"
 start = 0
-duration = 5
+duration = 300
 resistance = 30
 cadence = { min = 80, max = 90 }
 
 [[intervals]]
-description = "Steady Journey - The Long Road"
-start = 5
-duration = 4
+description = "Steady Travel - The Road Ahead"
+start = 300
+duration = 180
 resistance = 45
 cadence = { min = 85, max = 95 }
 
 [[intervals]]
-description = "Magical Encounter - Brief Intensity"
-start = 9
-duration = 1
-resistance = 65
+description = "Battle Burst - Demon Encounter"
+start = 480
+duration = 60
+resistance = 70
 cadence = { min = 90, max = 100 }
 
 [[intervals]]
-description = "Reflection - Recovery Pace"
-start = 10
-duration = 3
+description = "Recovery - Aftermath Reflection"
+start = 540
+duration = 120
 resistance = 40
 cadence = { min = 75, max = 85 }
 
 [[intervals]]
-description = "Steady Journey Continues"
-start = 13
-duration = 4
+description = "Climb - Mountain Pass"
+start = 660
+duration = 150
+resistance = 55
+cadence = { min = 70, max = 80 }
+
+[[intervals]]
+description = "Battle Burst - Magic Duel"
+start = 810
+duration = 60
+resistance = 75
+cadence = { min = 95, max = 105 }
+
+[[intervals]]
+description = "Recovery - Quiet Moment"
+start = 870
+duration = 120
+resistance = 42
+cadence = { min = 80, max = 90 }
+
+[[intervals]]
+description = "Final Push - The Goal in Sight"
+start = 990
+duration = 150
 resistance = 50
 cadence = { min = 85, max = 95 }
 
 [[intervals]]
-description = "Demon Battle - Peak Effort"
-start = 17
-duration = 1
-resistance = 70
-cadence = { min = 95, max = 105 }
+description = "Brief Sprint - Last Stand"
+start = 1140
+duration = 60
+resistance = 65
+cadence = { min = 100, max = 110 }
 
 [[intervals]]
-description = "Aftermath - Active Recovery"
-start = 18
-duration = 2
-resistance = 35
-cadence = { min = 70, max = 80 }
-
-[[intervals]]
-description = "Cooldown - Journey's End"
-start = 20
-duration = 5
+description = "Cooldown - Journey's End Reflection"
+start = 1200
+duration = 300
 resistance = 30
-cadence = { min = 65, max = 75 }
+cadence = { min = 70, max = 80 }
