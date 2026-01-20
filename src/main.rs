@@ -30,7 +30,8 @@ fn main() -> anyhow::Result<()> {
 
     match cli.command {
         Commands::Start { path: _path } => {
-            let path_str = "/Users/javon/Developer/freeride/example_rides/15_second_test_ride.toml";
+            // let path_str = "/Users/javon/Developer/freeride/example_rides/15_second_test_ride.toml";
+            let path_str = "/Users/javon/Developer/freeride/example_rides/frieren.toml";
 
             println!("Using ride file: {:?}", path_str);
 
@@ -211,9 +212,13 @@ fn main() -> anyhow::Result<()> {
                                     let total_secs = total_remaining % 60;
                                     let title = NSString::from_str(&format!(
                                         "R: {} · C: {}-{} · {}:{:02}/{}:{:02}",
-                                        resistance, cadence_min, cadence_max, 
-                                        int_mins, int_secs,
-                                        total_mins, total_secs
+                                        resistance,
+                                        cadence_min,
+                                        cadence_max,
+                                        int_mins,
+                                        int_secs,
+                                        total_mins,
+                                        total_secs
                                     ));
                                     status_item
                                         .button(mtm)
@@ -221,6 +226,7 @@ fn main() -> anyhow::Result<()> {
                                         .setTitle(&title);
                                 }
                                 StatusUpdate::Complete => {
+                                    println!("[Main] Received Complete status update");
                                     let title = NSString::from_str("🚴 Complete!");
                                     status_item
                                         .button(mtm)
@@ -228,9 +234,11 @@ fn main() -> anyhow::Result<()> {
                                         .setTitle(&title);
 
                                     // Give time for final notification to be sent
+                                    println!("[Main] Waiting 500ms before terminating...");
                                     thread::sleep(Duration::from_millis(500));
 
                                     // Terminate the app when complete
+                                    println!("[Main] Calling app.terminate()");
                                     app.terminate(None);
                                     break;
                                 }

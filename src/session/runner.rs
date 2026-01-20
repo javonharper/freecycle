@@ -115,10 +115,10 @@ impl SessionRunner {
             let interval_elapsed = elapsed_secs - interval.start;
             let interval_remaining = interval.duration - interval_elapsed;
             let total_remaining = total_duration - elapsed_secs;
-            let _ = self.status_sender.send(StatusUpdate::Interval { 
-                elapsed: elapsed_secs, 
-                resistance: interval.resistance, 
-                cadence_min: interval.cadence.min, 
+            let _ = self.status_sender.send(StatusUpdate::Interval {
+                elapsed: elapsed_secs,
+                resistance: interval.resistance,
+                cadence_min: interval.cadence.min,
                 cadence_max: interval.cadence.max,
                 interval_remaining,
                 total_remaining,
@@ -127,13 +127,15 @@ impl SessionRunner {
             }
         }
 
-        // println!("[Runner] Sending session complete notification");
+        println!("[Runner] Sending session complete notification");
         let _ = self.notification_sender.send(NotificationEvent {
             title: "Freeride".to_string(),
             subtitle: "Session Complete".to_string(),
             message: format!("\"{}\" finished!", ride.name),
         });
+        println!("[Runner] Sending Complete status update");
         let _ = self.status_sender.send(StatusUpdate::Complete);
+        println!("[Runner] Session runner finished");
 
         Ok(())
     }
