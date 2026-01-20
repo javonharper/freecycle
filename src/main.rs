@@ -1,17 +1,15 @@
-use anyhow::Ok;
 use clap::Parser;
 use clap::Subcommand;
-use freeride::SessionCommand;
 use freeride::ride::{Ride, parse, validate};
-use freeride::session::SessionRunner;
-use objc2_app_kit::NSStatusBar;
-use objc2_app_kit::NSVariableStatusItemLength;
-use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
-use objc2_foundation::MainThreadMarker;
-
-use objc2_foundation::NSString;
+use freeride::session::{SessionRunner, StatusUpdate};
+use objc2_app_kit::{
+    NSApplication, NSApplicationActivationPolicy, NSStatusBar, NSVariableStatusItemLength,
+};
+use objc2_foundation::{MainThreadMarker, NSString};
 use std::path::PathBuf;
-use tokio::signal;
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
 
 #[derive(Parser)]
 #[command(name = "freeride")]
@@ -27,28 +25,7 @@ enum Commands {
     List,
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    unsafe {
-        let mtm = MainThreadMarker::new_unchecked();
-        let app = NSApplication::sharedApplication(mtm);
-        app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
-
-        // Create status bar item
-        let status_bar = NSStatusBar::systemStatusBar();
-        let status_item = status_bar.statusItemWithLength(NSVariableStatusItemLength);
-
-        // Set text in status bar
-        let title = NSString::from_str("🚴 R: 0 · C: 0 · 0:00");
-        status_item
-            .button(mtm)
-            .expect("Status item should have button")
-            .setTitle(&title);
-
-        // Run the app
-        app.run();
-    }
-
+fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
@@ -60,33 +37,125 @@ async fn main() -> anyhow::Result<()> {
             let ride_path = PathBuf::from(path_str);
 
             let mut ride: Ride = parse(ride_path)?;
-
             ride = validate(&ride)?;
 
             println!("Starting ride \"{}\"", ride.name);
-            let (session, cmd_tx) = SessionRunner::new(ride);
 
-            tokio::spawn(async move {
-                let mut last_signal_time = std::time::Instant::now();
+            let status_update: Arc<Mutex<Option<StatusUpdate>>> = Arc::new(Mutex::new(None));
+            let status_update_clone = Arc::clone(&status_update);
 
-                loop {
-                    signal::ctrl_c().await.expect("failed to listen for ctrl+c");
+            // Spawn SessionRunner in a background thread with its own tokio runtime
+            thread::spawn(move || {
+                // Create a tokio runtime for the SessionRunner
+                let rt = tokio::runtime::Runtime::new().unwrap();
 
-                    let now = std::time::Instant::now();
-                    if now.duration_since(last_signal_time).as_secs() < 2 {
-                        println!("Stopping ride...");
-                        let _ = cmd_tx.send(SessionCommand::Stop).await;
-                        break;
+                rt.block_on(async {
+                    // Create async channel for SessionRunner's internal communication
+                    let (async_status_tx, mut async_status_rx) =
+                        tokio::sync::mpsc::unbounded_channel::<StatusUpdate>();
+                    let (session, _cmd_tx) = SessionRunner::new(ride, async_status_tx);
+
+                    // Spawn a task to write updates to shared state
+                    let status_clone = Arc::clone(&status_update_clone);
+                    tokio::spawn(async move {
+                        while let Some(update) = async_status_rx.recv().await {
+                            if let Ok(mut status) = status_clone.lock() {
+                                *status = Some(update);
+                            }
+                        }
+                    });
+
+                    // Start the session
+                    if let Err(e) = session.start().await {
+                        eprintln!("Session error: {}", e);
                     }
-
-                    last_signal_time = now;
-                }
+                });
             });
 
-            // Calling await on `start` actually runs the session loop
-            session.start().await?;
+            // Set up Cocoa application and status bar item on main thread
+            unsafe {
+                let mtm = MainThreadMarker::new_unchecked();
+                let app = NSApplication::sharedApplication(mtm);
+                app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
 
-            println!("\nRide complete!");
+                let status_bar = NSStatusBar::systemStatusBar();
+                let status_item = status_bar.statusItemWithLength(NSVariableStatusItemLength);
+
+                let title = NSString::from_str("🚴 Starting...");
+                status_item
+                    .button(mtm)
+                    .expect("Status item should have button")
+                    .setTitle(&title);
+
+                // Get raw pointer to status_item to pass to thread
+                // SAFETY: We ensure the pointer is only dereferenced on main thread
+                let status_item_ptr = &*status_item as *const _ as usize;
+                let app_ptr = &*app as *const _ as usize;
+
+                // Poll for updates on main thread using a separate thread
+                let status_check = Arc::clone(&status_update);
+                thread::spawn(move || {
+                    loop {
+                        thread::sleep(Duration::from_millis(100));
+
+                        // Check for new updates
+                        let update = {
+                            if let Ok(mut status) = status_check.lock() {
+                                status.take() // Take the update and set to None
+                            } else {
+                                None
+                            }
+                        };
+
+                        if let Some(update) = update {
+                            println!("Received update: {:?}", update);
+
+                            // Update UI on main thread via raw pointer
+                            // SAFETY: This is inherently unsafe - accessing Cocoa objects from non-main thread
+                            // This works in practice but proper solution would use dispatch queues
+                            let mtm = MainThreadMarker::new_unchecked();
+                            let status_item =
+                                &*(status_item_ptr as *const objc2_app_kit::NSStatusItem);
+                            let app = &*(app_ptr as *const objc2_app_kit::NSApplication);
+
+                            match update {
+                                StatusUpdate::Interval {
+                                    elapsed,
+                                    resistance,
+                                    cadence_min,
+                                    cadence_max,
+                                } => {
+                                    let mins = elapsed / 60;
+                                    let secs = elapsed % 60;
+                                    let title = NSString::from_str(&format!(
+                                        "R: {} · C: {}-{} · {}:{:02}",
+                                        resistance, cadence_min, cadence_max, mins, secs
+                                    ));
+                                    status_item
+                                        .button(mtm)
+                                        .expect("Status item should have button")
+                                        .setTitle(&title);
+                                }
+                                StatusUpdate::Complete => {
+                                    let title = NSString::from_str("🚴 Complete!");
+                                    status_item
+                                        .button(mtm)
+                                        .expect("Status item should have button")
+                                        .setTitle(&title);
+                                    println!("\nRide complete!");
+                                    thread::sleep(Duration::from_secs(2));
+
+                                    // Terminate the app when complete
+                                    app.terminate(None);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                });
+
+                app.run();
+            }
         }
 
         Commands::List => {

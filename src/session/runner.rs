@@ -6,7 +6,7 @@ use tokio::sync::mpsc;
 
 pub struct SessionRunner {
     ride: Arc<Ride>,
-
+    status_sender: mpsc::UnboundedSender<StatusUpdate>,
     command_receiver: mpsc::Receiver<SessionCommand>,
 }
 
@@ -27,12 +27,16 @@ fn notify(title: &str, subtitle: &str, message: &str) {
 }
 
 impl SessionRunner {
-    pub fn new(ride: Ride) -> (Self, mpsc::Sender<SessionCommand>) {
-        let (tx, cmd_rx) = mpsc::channel(10);
+    pub fn new(
+        ride: Ride,
+        status_sender: mpsc::UnboundedSender<StatusUpdate>,
+    ) -> (Self, mpsc::Sender<SessionCommand>) {
+        let (tx, command_receiver) = mpsc::channel(10);
 
         let runner = SessionRunner {
             ride: Arc::new(ride),
-            command_receiver: cmd_rx,
+            command_receiver,
+            status_sender,
         };
 
         (runner, tx)
@@ -107,11 +111,19 @@ impl SessionRunner {
 
             // Display current interval status
             let interval = &intervals[current_interval_idx];
-            println!(
-                "\rElapsed: {}s / Interval: {}s - {}",
-                elapsed_secs, interval.duration, interval.description
-            );
+            // println!(
+            //     "\rElapsed: {}s / Interval: {}s - {}",
+            //     elapsed_secs, interval.duration, interval.description
+            // );
 
+            // self.status_sender.send(StatusUpdate::Interval {
+            //     elapsed: elapsed_secs ,
+            //     resistance: interval.resistance,
+            //     cadence_min: interval.cadence.min,
+            //     cadence_max: interval.cadence.max,
+            // })
+
+            let _ = self.status_sender.send(StatusUpdate::Interval { elapsed: elapsed_secs, resistance: interval.resistance, cadence_min: interval.cadence.min, cadence_max: interval.cadence.max });
 
 
 
@@ -126,7 +138,19 @@ impl SessionRunner {
             "Session Complete",
             &format!("\"{}\" finished!", ride.name),
         );
+        let _ = self.status_sender.send(StatusUpdate::Complete);
 
         Ok(())
     }
+}
+
+#[derive(Debug, Clone)]
+pub enum StatusUpdate {
+    Interval {
+        elapsed: i32,
+        resistance: i32,
+        cadence_min: i32,
+        cadence_max: i32,
+    },
+    Complete,
 }

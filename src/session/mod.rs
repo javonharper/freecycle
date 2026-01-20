@@ -5,3 +5,4 @@ pub use types::SessionState;
 pub use types::SessionStatus;
 pub mod runner;
 pub use runner::SessionRunner;
+pub use runner::StatusUpdate;
