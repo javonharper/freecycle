@@ -113,19 +113,16 @@ impl SessionRunner {
 
             let interval = &intervals[current_interval_idx];
             let interval_elapsed = elapsed_secs - interval.start;
-            let _ = self.status_sender.send(StatusUpdate::Interval {
-                elapsed: elapsed_secs,
-                resistance: interval.resistance,
-                cadence_min: interval.cadence.min,
+            let interval_remaining = interval.duration - interval_elapsed;
+            let total_remaining = total_duration - elapsed_secs;
+            let _ = self.status_sender.send(StatusUpdate::Interval { 
+                elapsed: elapsed_secs, 
+                resistance: interval.resistance, 
+                cadence_min: interval.cadence.min, 
                 cadence_max: interval.cadence.max,
-                interval_elapsed,
-                interval_duration: interval.duration,
+                interval_remaining,
+                total_remaining,
             });
-
-
-
-
-
                 }
             }
         }
@@ -149,8 +146,8 @@ pub enum StatusUpdate {
         resistance: i32,
         cadence_min: i32,
         cadence_max: i32,
-        interval_elapsed: i32,
-        interval_duration: i32,
+        interval_remaining: i32,
+        total_remaining: i32,
     },
     Complete,
 }
