@@ -4,7 +4,6 @@ The album is 55:32 minutes long. Design intervals that:
 - Include warmup (5 min) and cooldown (5 min)
 - Output as TOML format
 
-
 Here are benchmarks for different types of intervals:
 * Sprint: resistance 35-45, cadence 95-110
 * Climb: resistance 60-70, cadence 50-70
@@ -14,6 +13,8 @@ Here are benchmarks for different types of intervals:
 * Endurance: resistance 40-55, cadence 75-90
 * Interval/HIIT: resistance 40-60, cadence 80-100 (alternating high/low)
 * Tabata: resistance 45-65, cadence 85-105 (20 sec on, 10 sec off)
+
+Keep Cadence and Resistance ranges in mind when designing intervals. Use multiples of 5 for resistance and multiples of 10 for cadence ranges.
 
 Songs:
 1. Interlude (1:21)
