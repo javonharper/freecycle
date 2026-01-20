@@ -1,4 +1,4 @@
-# Freeride
+# Freecycle
 
 A Rust CLI tool for structured indoor cycling workouts without subscriptions.
 
@@ -12,7 +12,7 @@ A Rust CLI tool for structured indoor cycling workouts without subscriptions.
 
 ```bash
 cargo build --release
-sudo cp target/release/freeride /usr/local/bin/
+sudo cp target/release/freecycle /usr/local/bin/
 ```
 
 ## Quick Start
@@ -20,7 +20,7 @@ sudo cp target/release/freeride /usr/local/bin/
 1. Create a rides directory:
 
 ```bash
-mkdir ~/.config/freeride/rides
+mkdir ~/.config/freecycle/rides
 ```
 
 2. Add a ride file (see `example_rides/example_rides/15_second_test_ride.toml` for example)
@@ -28,7 +28,7 @@ mkdir ~/.config/freeride/rides
 3. Start riding:
 
 ```bash
-freeride start ~/.config/freeride/rides/15_second_test_ride.toml
+freecycle start ~/.config/freecycle/rides/15_second_test_ride.toml
 ```
 
 ## License

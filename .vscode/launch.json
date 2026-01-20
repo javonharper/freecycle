@@ -7,11 +7,11 @@
     {
       "type": "lldb",
       "request": "launch",
-      "name": "Debug unit tests in library 'freeride'",
+      "name": "Debug unit tests in library 'freecycle'",
       "cargo": {
-        "args": ["test", "--no-run", "--lib", "--package=freeride"],
+        "args": ["test", "--no-run", "--lib", "--package=freecycle"],
         "filter": {
-          "name": "freeride",
+          "name": "freecycle",
           "kind": "lib"
         }
       },
@@ -21,11 +21,11 @@
     {
       "type": "lldb",
       "request": "launch",
-      "name": "Debug executable 'freeride'",
+      "name": "Debug executable 'freecycle'",
       "cargo": {
-        "args": ["build", "--bin=freeride", "--package=freeride"],
+        "args": ["build", "--bin=freecycle", "--package=freecycle"],
         "filter": {
-          "name": "freeride",
+          "name": "freecycle",
           "kind": "bin"
         }
       },
@@ -35,11 +35,11 @@
     {
       "type": "lldb",
       "request": "launch",
-      "name": "Debug unit tests in executable 'freeride'",
+      "name": "Debug unit tests in executable 'freecycle'",
       "cargo": {
-        "args": ["test", "--no-run", "--bin=freeride", "--package=freeride"],
+        "args": ["test", "--no-run", "--bin=freecycle", "--package=freecycle"],
         "filter": {
-          "name": "freeride",
+          "name": "freecycle",
           "kind": "bin"
         }
       },

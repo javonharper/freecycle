@@ -1,7 +1,7 @@
 use clap::Parser;
 use clap::Subcommand;
-use freeride::ride::{Ride, parse, validate};
-use freeride::session::{NotificationEvent, SessionRunner, StatusUpdate};
+use freecycle::ride::{Ride, parse, validate};
+use freecycle::session::{NotificationEvent, SessionRunner, StatusUpdate};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationPolicy, NSStatusBar, NSVariableStatusItemLength,
 };
@@ -12,7 +12,7 @@ use std::thread;
 use std::time::Duration;
 
 #[derive(Parser)]
-#[command(name = "freeride")]
+#[command(name = "freecycle")]
 #[command(about = "Your bike, your rules", long_about = None)]
 struct Cli {
     #[command(subcommand)]
@@ -30,8 +30,8 @@ fn main() -> anyhow::Result<()> {
 
     match cli.command {
         Commands::Start { path: _path } => {
-            // let path_str = "/Users/javon/Developer/freeride/example_rides/15_second_test_ride.toml";
-            let path_str = "/Users/javon/Developer/freeride/example_rides/frieren.toml";
+            // let path_str = "/Users/javon/Developer/freecycle/example_rides/15_second_test_ride.toml";
+            let path_str = "/Users/javon/Developer/freecycle/example_rides/frieren.toml";
 
             println!("Using ride file: {:?}", path_str);
 
@@ -253,7 +253,7 @@ fn main() -> anyhow::Result<()> {
 
         Commands::List => {
             println!("Listing available rides is not yet implemented.");
-            println!("Will list rides located at ~/.config/freeride/rides");
+            println!("Will list rides located at ~/.config/freecycle/rides");
         }
     }
 

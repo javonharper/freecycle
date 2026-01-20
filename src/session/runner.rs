@@ -38,13 +38,6 @@ impl SessionRunner {
     pub async fn start(mut self) -> Result<()> {
         let ride = &self.ride;
 
-        // println!("[Runner] Sending session start notification");
-        // let _ = self.notification_sender.send(NotificationEvent {
-        //     title: "Freeride".to_string(),
-        //     subtitle: "Session Started".to_string(),
-        //     message: format!("Starting \"{}\"", ride.name),
-        // });
-
         let intervals: &Vec<Interval> = &ride.intervals;
         let start_instant = tokio::time::Instant::now();
         let mut last_interval_idx: Option<usize> = None;
@@ -97,7 +90,7 @@ impl SessionRunner {
                 let duration_mins = interval.duration / 60;
                 let duration_secs = interval.duration % 60;
                 let _ = self.notification_sender.send(NotificationEvent {
-                    title: "Freeride".to_string(),
+                    title: "Freecycle".to_string(),
                     subtitle: format!("{} - {}", interval.description,
                         if duration_secs == 0 {
                             format!("{} min", duration_mins)
@@ -129,7 +122,7 @@ impl SessionRunner {
 
         println!("[Runner] Sending session complete notification");
         let _ = self.notification_sender.send(NotificationEvent {
-            title: "Freeride".to_string(),
+            title: "Freecycle".to_string(),
             subtitle: "Session Complete".to_string(),
             message: format!("\"{}\" finished!", ride.name),
         });
