@@ -94,9 +94,17 @@ impl SessionRunner {
                 );
 
                 // println!("[Runner] Sending new interval notification");
+                let duration_mins = interval.duration / 60;
+                let duration_secs = interval.duration % 60;
                 let _ = self.notification_sender.send(NotificationEvent {
                     title: "Freeride".to_string(),
-                    subtitle: interval.description.clone(),
+                    subtitle: format!("{} - {}", interval.description,
+                        if duration_secs == 0 {
+                            format!("{} min", duration_mins)
+                        } else {
+                            format!("{}:{:02} min", duration_mins, duration_secs)
+                        }
+                    ),
                     message: format!("Resistance: {}, Cadence: {}", interval.resistance, interval.cadence),
                 });
 
@@ -105,10 +113,10 @@ impl SessionRunner {
 
             let interval = &intervals[current_interval_idx];
             let interval_elapsed = elapsed_secs - interval.start;
-            let _ = self.status_sender.send(StatusUpdate::Interval { 
-                elapsed: elapsed_secs, 
-                resistance: interval.resistance, 
-                cadence_min: interval.cadence.min, 
+            let _ = self.status_sender.send(StatusUpdate::Interval {
+                elapsed: elapsed_secs,
+                resistance: interval.resistance,
+                cadence_min: interval.cadence.min,
                 cadence_max: interval.cadence.max,
                 interval_elapsed,
                 interval_duration: interval.duration,
