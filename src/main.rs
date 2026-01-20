@@ -4,6 +4,12 @@ use clap::Subcommand;
 use freeride::SessionCommand;
 use freeride::ride::{Ride, parse, validate};
 use freeride::session::SessionRunner;
+use objc2_app_kit::NSStatusBar;
+use objc2_app_kit::NSVariableStatusItemLength;
+use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
+use objc2_foundation::MainThreadMarker;
+
+use objc2_foundation::NSString;
 use std::path::PathBuf;
 use tokio::signal;
 
@@ -23,6 +29,26 @@ enum Commands {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    unsafe {
+        let mtm = MainThreadMarker::new_unchecked();
+        let app = NSApplication::sharedApplication(mtm);
+        app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+
+        // Create status bar item
+        let status_bar = NSStatusBar::systemStatusBar();
+        let status_item = status_bar.statusItemWithLength(NSVariableStatusItemLength);
+
+        // Set text in status bar
+        let title = NSString::from_str("🚴 R: 0 · C: 0 · 0:00");
+        status_item
+            .button(mtm)
+            .expect("Status item should have button")
+            .setTitle(&title);
+
+        // Run the app
+        app.run();
+    }
+
     let cli = Cli::parse();
 
     match cli.command {
