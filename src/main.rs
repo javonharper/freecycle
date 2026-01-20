@@ -198,16 +198,23 @@ fn main() -> anyhow::Result<()> {
 
                             match update {
                                 StatusUpdate::Interval {
-                                    elapsed,
+                                    elapsed: _,
                                     resistance,
                                     cadence_min,
                                     cadence_max,
+                                    interval_elapsed,
+                                    interval_duration,
                                 } => {
-                                    let mins = elapsed / 60;
-                                    let secs = elapsed % 60;
+                                    let remaining = interval_duration - interval_elapsed;
+                                    let remaining_mins = remaining / 60;
+                                    let remaining_secs = remaining % 60;
+                                    let total_mins = interval_duration / 60;
+                                    let total_secs = interval_duration % 60;
                                     let title = NSString::from_str(&format!(
-                                        "R: {} · C: {}-{} · {}:{:02}",
-                                        resistance, cadence_min, cadence_max, mins, secs
+                                        "R: {} · C: {}-{} · {}:{:02}/{}:{:02}",
+                                        resistance, cadence_min, cadence_max, 
+                                        remaining_mins, remaining_secs,
+                                        total_mins, total_secs
                                     ));
                                     status_item
                                         .button(mtm)
@@ -220,7 +227,7 @@ fn main() -> anyhow::Result<()> {
                                         .button(mtm)
                                         .expect("Status item should have button")
                                         .setTitle(&title);
-                                    
+
                                     // Give time for final notification to be sent
                                     thread::sleep(Duration::from_millis(500));
 
