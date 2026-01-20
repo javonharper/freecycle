@@ -220,8 +220,9 @@ fn main() -> anyhow::Result<()> {
                                         .button(mtm)
                                         .expect("Status item should have button")
                                         .setTitle(&title);
-                                    // println!("\nRide complete!");
-                                    thread::sleep(Duration::from_secs(2));
+                                    
+                                    // Give time for final notification to be sent
+                                    thread::sleep(Duration::from_millis(500));
 
                                     // Terminate the app when complete
                                     app.terminate(None);
