@@ -38,11 +38,12 @@ impl SessionRunner {
     pub async fn start(mut self) -> Result<()> {
         let ride = &self.ride;
 
-        let _ = self.notification_sender.send(NotificationEvent {
-            title: "Freeride".to_string(),
-            subtitle: "Session Started".to_string(),
-            message: format!("Starting \"{}\"", ride.name),
-        });
+        // println!("[Runner] Sending session start notification");
+        // let _ = self.notification_sender.send(NotificationEvent {
+        //     title: "Freeride".to_string(),
+        //     subtitle: "Session Started".to_string(),
+        //     message: format!("Starting \"{}\"", ride.name),
+        // });
 
         let intervals: &Vec<Interval> = &ride.intervals;
         let start_instant = tokio::time::Instant::now();
@@ -92,6 +93,7 @@ impl SessionRunner {
                     interval.description, interval.resistance, interval.cadence
                 );
 
+                // println!("[Runner] Sending new interval notification");
                 let _ = self.notification_sender.send(NotificationEvent {
                     title: "Freeride".to_string(),
                     subtitle: interval.description.clone(),
@@ -101,20 +103,7 @@ impl SessionRunner {
                 last_interval_idx = Some(current_interval_idx);
             }
 
-            // Display current interval status
             let interval = &intervals[current_interval_idx];
-            // println!(
-            //     "\rElapsed: {}s / Interval: {}s - {}",
-            //     elapsed_secs, interval.duration, interval.description
-            // );
-
-            // self.status_sender.send(StatusUpdate::Interval {
-            //     elapsed: elapsed_secs ,
-            //     resistance: interval.resistance,
-            //     cadence_min: interval.cadence.min,
-            //     cadence_max: interval.cadence.max,
-            // })
-
             let _ = self.status_sender.send(StatusUpdate::Interval { elapsed: elapsed_secs, resistance: interval.resistance, cadence_min: interval.cadence.min, cadence_max: interval.cadence.max });
 
 
@@ -125,6 +114,7 @@ impl SessionRunner {
             }
         }
 
+        // println!("[Runner] Sending session complete notification");
         let _ = self.notification_sender.send(NotificationEvent {
             title: "Freeride".to_string(),
             subtitle: "Session Complete".to_string(),

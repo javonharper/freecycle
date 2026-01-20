@@ -1,7 +1,7 @@
 use clap::Parser;
 use clap::Subcommand;
 use freeride::ride::{Ride, parse, validate};
-use freeride::session::{SessionRunner, StatusUpdate};
+use freeride::session::{NotificationEvent, SessionRunner, StatusUpdate};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationPolicy, NSStatusBar, NSVariableStatusItemLength,
 };
@@ -44,6 +44,10 @@ fn main() -> anyhow::Result<()> {
             let status_update: Arc<Mutex<Option<StatusUpdate>>> = Arc::new(Mutex::new(None));
             let status_update_clone = Arc::clone(&status_update);
 
+            let notification_event: Arc<Mutex<Option<NotificationEvent>>> =
+                Arc::new(Mutex::new(None));
+            let notification_event_clone = Arc::clone(&notification_event);
+
             // Spawn SessionRunner in a background thread with its own tokio runtime
             thread::spawn(move || {
                 // Create a tokio runtime for the SessionRunner
@@ -53,7 +57,10 @@ fn main() -> anyhow::Result<()> {
                     // Create async channel for SessionRunner's internal communication
                     let (async_status_tx, mut async_status_rx) =
                         tokio::sync::mpsc::unbounded_channel::<StatusUpdate>();
-                    let (session, _cmd_tx) = SessionRunner::new(ride, async_status_tx);
+                    let (async_notification_tx, mut async_notification_rx) =
+                        tokio::sync::mpsc::unbounded_channel::<NotificationEvent>();
+                    let (session, _cmd_tx) =
+                        SessionRunner::new(ride, async_status_tx, async_notification_tx);
 
                     // Spawn a task to write updates to shared state
                     let status_clone = Arc::clone(&status_update_clone);
@@ -61,6 +68,21 @@ fn main() -> anyhow::Result<()> {
                         while let Some(update) = async_status_rx.recv().await {
                             if let Ok(mut status) = status_clone.lock() {
                                 *status = Some(update);
+                            }
+                        }
+                    });
+
+                    // Spawn a task to write notification events to shared state
+                    let notification_clone = Arc::clone(&notification_event_clone);
+                    tokio::spawn(async move {
+                        while let Some(event) = async_notification_rx.recv().await {
+                            // println!(
+                            //     "[Bridge] Received notification event: {} - {}",
+                            //     event.subtitle, event.message
+                            // );
+                            if let Ok(mut notification) = notification_clone.lock() {
+                                *notification = Some(event);
+                                // println!("[Bridge] Stored notification in shared state");
                             }
                         }
                     });
@@ -94,9 +116,65 @@ fn main() -> anyhow::Result<()> {
 
                 // Poll for updates on main thread using a separate thread
                 let status_check = Arc::clone(&status_update);
+                let notification_check = Arc::clone(&notification_event);
                 thread::spawn(move || {
                     loop {
                         thread::sleep(Duration::from_millis(100));
+
+                        // Check for notification events and send system notifications
+                        let notification = {
+                            if let Ok(mut notif) = notification_check.lock() {
+                                notif.take()
+                            } else {
+                                None
+                            }
+                        };
+
+                        if let Some(event) = notification {
+                            // println!(
+                            //     "[Polling] Got notification event: {} - {}",
+                            //     event.subtitle, event.message
+                            // );
+
+                            // Use AppleScript to send notifications (bypasses permission issues)
+                            let title = event.title;
+                            let subtitle = event.subtitle;
+                            let message = event.message;
+
+                            std::thread::spawn(move || {
+                                // println!("[Notification Thread] Sending notification via AppleScript");
+                                let script = format!(
+                                    r#"display notification "{}" with title "{}" subtitle "{}""#,
+                                    message.replace("\"", "\\\""),
+                                    title.replace("\"", "\\\""),
+                                    subtitle.replace("\"", "\\\"")
+                                );
+
+                                let output = std::process::Command::new("osascript")
+                                    .arg("-e")
+                                    .arg(&script)
+                                    .output();
+
+                                match output {
+                                    Ok(result) => {
+                                        if result.status.success() {
+                                            // println!(
+                                            //     "[Notification Thread] Notification sent successfully"
+                                            // );
+                                        } else {
+                                            println!(
+                                                "[Notification Thread] Notification failed: {:?}",
+                                                String::from_utf8_lossy(&result.stderr)
+                                            );
+                                        }
+                                    }
+                                    Err(e) => println!(
+                                        "[Notification Thread] Failed to execute osascript: {}",
+                                        e
+                                    ),
+                                }
+                            });
+                        }
 
                         // Check for new updates
                         let update = {
@@ -108,7 +186,7 @@ fn main() -> anyhow::Result<()> {
                         };
 
                         if let Some(update) = update {
-                            println!("Received update: {:?}", update);
+                            // println!("Received update: {:?}", update);
 
                             // Update UI on main thread via raw pointer
                             // SAFETY: This is inherently unsafe - accessing Cocoa objects from non-main thread
@@ -142,7 +220,7 @@ fn main() -> anyhow::Result<()> {
                                         .button(mtm)
                                         .expect("Status item should have button")
                                         .setTitle(&title);
-                                    println!("\nRide complete!");
+                                    // println!("\nRide complete!");
                                     thread::sleep(Duration::from_secs(2));
 
                                     // Terminate the app when complete
