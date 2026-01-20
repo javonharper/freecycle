@@ -1,35 +1,27 @@
 use crate::{Interval, Ride, SessionCommand};
 use anyhow::Result;
-use mac_notification_sys::*;
 use std::{sync::Arc, time::Duration};
 use tokio::sync::mpsc;
+
+#[derive(Debug, Clone)]
+pub struct NotificationEvent {
+    pub title: String,
+    pub subtitle: String,
+    pub message: String,
+}
 
 pub struct SessionRunner {
     ride: Arc<Ride>,
     status_sender: mpsc::UnboundedSender<StatusUpdate>,
+    notification_sender: mpsc::UnboundedSender<NotificationEvent>,
     command_receiver: mpsc::Receiver<SessionCommand>,
-}
-
-fn notify(title: &str, subtitle: &str, message: &str) {
-    let title = title.to_string();
-    let subtitle = subtitle.to_string();
-    let message = message.to_string();
-
-    tokio::task::spawn_blocking(move || {
-        let mut notification = Notification::new();
-        notification
-            .title(&title)
-            .subtitle(&subtitle)
-            .message(&message)
-            .sound(true);
-        let _ = notification.send();
-    });
 }
 
 impl SessionRunner {
     pub fn new(
         ride: Ride,
         status_sender: mpsc::UnboundedSender<StatusUpdate>,
+        notification_sender: mpsc::UnboundedSender<NotificationEvent>,
     ) -> (Self, mpsc::Sender<SessionCommand>) {
         let (tx, command_receiver) = mpsc::channel(10);
 
@@ -37,6 +29,7 @@ impl SessionRunner {
             ride: Arc::new(ride),
             command_receiver,
             status_sender,
+            notification_sender,
         };
 
         (runner, tx)
@@ -45,11 +38,11 @@ impl SessionRunner {
     pub async fn start(mut self) -> Result<()> {
         let ride = &self.ride;
 
-        notify(
-            "Freeride",
-            "Session Started",
-            &format!("Starting \"{}\"", ride.name),
-        );
+        let _ = self.notification_sender.send(NotificationEvent {
+            title: "Freeride".to_string(),
+            subtitle: "Session Started".to_string(),
+            message: format!("Starting \"{}\"", ride.name),
+        });
 
         let intervals: &Vec<Interval> = &ride.intervals;
         let start_instant = tokio::time::Instant::now();
@@ -99,12 +92,11 @@ impl SessionRunner {
                     interval.description, interval.resistance, interval.cadence
                 );
 
-                let message = format!(
-                    "Resistance: {}, Cadence: {}",
-                     interval.resistance, interval.cadence
-                );
-
-                notify("Freeride", &interval.description, &message);
+                let _ = self.notification_sender.send(NotificationEvent {
+                    title: "Freeride".to_string(),
+                    subtitle: interval.description.clone(),
+                    message: format!("Resistance: {}, Cadence: {}", interval.resistance, interval.cadence),
+                });
 
                 last_interval_idx = Some(current_interval_idx);
             }
@@ -133,11 +125,11 @@ impl SessionRunner {
             }
         }
 
-        notify(
-            "Freeride",
-            "Session Complete",
-            &format!("\"{}\" finished!", ride.name),
-        );
+        let _ = self.notification_sender.send(NotificationEvent {
+            title: "Freeride".to_string(),
+            subtitle: "Session Complete".to_string(),
+            message: format!("\"{}\" finished!", ride.name),
+        });
         let _ = self.status_sender.send(StatusUpdate::Complete);
 
         Ok(())
