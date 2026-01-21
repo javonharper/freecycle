@@ -82,8 +82,8 @@ impl SessionRunner {
             if Some(current_interval_idx) != last_interval_idx {
                 let interval = &intervals[current_interval_idx];
                 println!(
-                    "New Interval: {} - Resistance: {}, Cadence: {}",
-                    interval.description, interval.resistance, interval.cadence
+                    "New Interval: {} - Cadence: {}, Resistance: {}",
+                    interval.description, interval.cadence, interval.resistance
                 );
 
                 // println!("[Runner] Sending new interval notification");
@@ -98,7 +98,7 @@ impl SessionRunner {
                             format!("{}:{:02} min", duration_mins, duration_secs)
                         }
                     ),
-                    message: format!("Resistance: {}, Cadence: {}", interval.resistance, interval.cadence),
+                    message: format!("Cadence: {}, Resistance: {}", interval.cadence, interval.resistance),
                 });
 
                 last_interval_idx = Some(current_interval_idx);
